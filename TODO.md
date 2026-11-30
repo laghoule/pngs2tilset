@@ -133,6 +133,9 @@ src/inc.zig    .inc generation
 - Deduplicate identical tiles (probably not).
 - GitHub Actions release (multi-platform).
 - Sprite sheet support - out of scope for now.
+- Pattern expansion for `--source` (`--source 'sprites/*.png'`): decide who
+  expands the glob, the shell (repeat the flag, current behaviour) or the
+  tool, and how a pattern interacts with the alphabetical sort of Phase 4.
 - Replace the parity-based argument loop (`@mod(i, 2)`) with a `while` loop
   that consumes its flag's value; the parity scheme only works because
   `--help`/`--version` return immediately. Replaces the in-code TODO comment
