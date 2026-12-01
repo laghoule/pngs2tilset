@@ -120,16 +120,27 @@ pub fn main(init: std.process.Init) !u8 {
     return 0;
 }
 
-pub fn printTo(io: std.Io, file: std.Io.File, comptime fmt: []const u8, args: anytype) !void {
-    var buf: [1024]u8 = undefined;
-    const formatted = try std.mem.print(&buf, fmt, args);
-    try file.writeStreamingAll(io, formatted);
+pub fn printTo(writer: *std.Io.Writer, comptime fmt: []const u8, args: anytype) !void {
+    try writer.print(fmt, args);
 }
 
 pub fn printf(io: std.Io, comptime fmt: []const u8, args: anytype) !void {
-    try printTo(io, std.Io.File.stdout(), fmt, args);
+    var buf: [1024]u8 = undefined;
+    var w = std.Io.File.stdout().writerStreaming(io, &buf);
+    try printTo(&w.interface, fmt, args);
+    try w.flush();
 }
 
 pub fn printErrf(io: std.Io, comptime fmt: []const u8, args: anytype) !void {
-    try printTo(io, std.Io.File.stderr(), fmt, args);
+    var buf: [1024]u8 = undefined;
+    var w = std.Io.File.stderr().writerStreaming(io, &buf);
+    try printTo(&w.interface, fmt, args);
+    try w.flush();
+}
+
+test "printTo write the formatted message" {
+    var actual: std.Io.Writer.Allocating = .init(std.testing.allocator);
+    defer actual.deinit();
+    try printTo(&actual.writer, "this is an error", .{});
+    try std.testing.expectEqualStrings("this is an error", actual.written());
 }
