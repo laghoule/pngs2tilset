@@ -109,7 +109,7 @@ pub fn main(init: std.process.Init) !u8 {
         },
     }
 
-    _ = arguments.validate() catch |err| {
+    arguments.validate() catch |err| {
         switch (err) {
             ValidateError.NoSource => try printErrf(init.io, "error: no source specified\n", .{}),
             ValidateError.NoDestination => try printErrf(init.io, "error: no destination specified\n", .{}),
@@ -132,14 +132,14 @@ pub fn main(init: std.process.Init) !u8 {
 }
 
 pub fn printf(io: std.Io, comptime fmt: []const u8, args: anytype) !void {
-    var buf: [1024]u8 = undefined;
+    var buf: [1024]u8 = undefined; // caution only 1024 bytes
     var w = std.Io.File.stdout().writerStreaming(io, &buf);
     try w.interface.print(fmt, args);
     try w.flush();
 }
 
 pub fn printErrf(io: std.Io, comptime fmt: []const u8, args: anytype) !void {
-    var buf: [1024]u8 = undefined;
+    var buf: [1024]u8 = undefined; // caution only 1024 bytes
     var w = std.Io.File.stderr().writerStreaming(io, &buf);
     try w.interface.print(fmt, args);
     try w.flush();
