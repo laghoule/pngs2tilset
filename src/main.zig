@@ -71,6 +71,17 @@ const Arguments = struct {
     }
 };
 
+test "parse: multiple --source" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const argv = [_][]const u8{ "pngs2tileset", "--source", "a.png", "--source", "b.png" };
+    var args: Arguments = .{};
+
+    const outcome = try args.parse(arena.allocator(), &argv);
+    try std.testing.expectEqual(ParseOutcome.parsed, outcome);
+}
+
 pub fn main(init: std.process.Init) !u8 {
     const arena: std.mem.Allocator = init.arena.allocator();
 
