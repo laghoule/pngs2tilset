@@ -82,6 +82,17 @@ test "parse: multiple --source" {
     try std.testing.expectEqual(ParseOutcome.parsed, outcome);
 }
 
+test "validate: no source" {
+    const args: Arguments = .{ .palette = "pal", .destination = "dest" };
+    try std.testing.expectError(ValidateError.NoSource, args.validate());
+}
+
+test "validate: no destination" {
+    const sources = [_][]const u8{"src"};
+    const args: Arguments = .{ .source = &sources, .palette = "pal" };
+    try std.testing.expectError(ValidateError.NoDestination, args.validate());
+}
+
 pub fn main(init: std.process.Init) !u8 {
     const arena: std.mem.Allocator = init.arena.allocator();
 
