@@ -19,7 +19,7 @@ const Flag = enum {
 };
 
 const Arguments = struct {
-    source: []const []const u8 = &.{},
+    sources: []const []const u8 = &.{},
     destination: ?[]const u8 = null,
     palette: ?[]const u8 = null,
 
@@ -60,12 +60,12 @@ const Arguments = struct {
             }
         }
 
-        self.source = sources.items;
+        self.sources = sources.items;
         return ParseOutcome.parsed;
     }
 
     fn validate(self: Arguments) ValidateError!void {
-        if (self.source.len == 0) return ValidateError.NoSource;
+        if (self.sources.len == 0) return ValidateError.NoSource;
         if (self.destination == null) return ValidateError.NoDestination;
         if (self.palette == null) return ValidateError.NoPalette;
     }
@@ -83,14 +83,20 @@ test "parse: multiple --source" {
 }
 
 test "validate: no source" {
-    const args: Arguments = .{ .palette = "pal", .destination = "dest" };
+    const args: Arguments = .{ .palette = "pal", .destination = "dst" };
     try std.testing.expectError(ValidateError.NoSource, args.validate());
 }
 
 test "validate: no destination" {
     const sources = [_][]const u8{"src"};
-    const args: Arguments = .{ .source = &sources, .palette = "pal" };
+    const args: Arguments = .{ .sources = &sources, .palette = "pal" };
     try std.testing.expectError(ValidateError.NoDestination, args.validate());
+}
+
+test "validaste: no palette" {
+    const sources = [_][]const u8{"src"};
+    const args: Arguments = .{ .sources = &sources, .destination = "dst" };
+    try std.testing.expectError(ValidateError.NoPalette, args.validate());
 }
 
 pub fn main(init: std.process.Init) !u8 {
@@ -130,7 +136,7 @@ pub fn main(init: std.process.Init) !u8 {
     };
 
     try printf(init.io, "creating tileset {s} from ", .{arguments.destination.?});
-    for (arguments.source, 0..) |source, i| {
+    for (arguments.sources, 0..) |source, i| {
         if (i == 0) {
             try printf(init.io, "{s}", .{source});
         } else {
