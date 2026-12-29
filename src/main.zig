@@ -93,7 +93,7 @@ test "validate: no destination" {
     try std.testing.expectError(ValidateError.NoDestination, args.validate());
 }
 
-test "validaste: no palette" {
+test "validate: no palette" {
     const sources = [_][]const u8{"src"};
     const args: Arguments = .{ .sources = &sources, .destination = "dst" };
     try std.testing.expectError(ValidateError.NoPalette, args.validate());
