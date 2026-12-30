@@ -82,6 +82,17 @@ test "parse: multiple --source" {
     try std.testing.expectEqual(ParseOutcome.parsed, outcome);
 }
 
+test "parse: invalid argument" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const argv = [_][]const u8{ "pngs2tileset", "--invalid" };
+    var args: Arguments = .{};
+
+    const outcome = try args.parse(arena.allocator(), &argv);
+    try std.testing.expectEqual(ParseOutcome{ .invalid_argument = "--invalid" }, outcome);
+}
+
 test "validate: no source" {
     const args: Arguments = .{ .palette = "pal", .destination = "dst" };
     try std.testing.expectError(ValidateError.NoSource, args.validate());
