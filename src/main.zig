@@ -93,6 +93,17 @@ test "parse: invalid argument" {
     try std.testing.expectEqual(ParseOutcome{ .invalid_argument = "--invalid" }, outcome);
 }
 
+test "parse: missing value" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+
+    const argv = [_][]const u8{ "pngs2tileset", "--source" };
+    var args: Arguments = .{};
+
+    const outcome = try args.parse(arena.allocator(), &argv);
+    try std.testing.expectEqual(ParseOutcome{ .missing_value = "--source" }, outcome);
+}
+
 test "validate: no source" {
     const args: Arguments = .{ .palette = "pal", .destination = "dst" };
     try std.testing.expectError(ValidateError.NoSource, args.validate());
